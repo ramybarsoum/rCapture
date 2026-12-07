@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import worker from "./worker.mjs";
 
-const product = "https://framecapture.rbrain.ai";
+const product = "https://rcapture.rbrain.ai";
+const legacyProduct = "https://framecapture.rbrain.ai";
 const catalog = "https://apps.rbrain.ai/catalog";
 const fixtures = new Map([["branding/rCapture-mark-v1.png", "rC mark"], ["branding/rBug-mark-v1.png", "rB mark"]]);
 const get = async key => fixtures.has(key) ? { size: fixtures.get(key).length, body: fixtures.get(key) } : null;
@@ -71,6 +72,9 @@ test("software update feed and immutable archives are served only on the product
         assert.match(appcast.headers.get("content-type"), /application\/rss\+xml/);
         assert.equal(appcast.headers.get("cache-control"), "no-cache");
         assert.equal(await appcast.text(), "<rss/>");
+        const legacyAppcast = await request(legacyProduct + "/" + feed);
+        assert.equal(legacyAppcast.status, 200);
+        assert.equal(await legacyAppcast.text(), "<rss/>");
         for (const archive of archives) {
             const update = await request(product + "/" + archive);
             assert.match(update.headers.get("cache-control"), /immutable/);
@@ -92,7 +96,7 @@ test("RBrain serves the product subpage without claiming sibling or homepage pat
         const html = await page.text();
         assert.match(html, /Meet <mark>rCapture<\/mark>/);
         assert.match(html, /rel="canonical" href="https:\/\/rbrain\.ai\/rcapture"/);
-        assert.match(html, /src="https:\/\/framecapture\.rbrain\.ai\/media\//);
+        assert.match(html, /src="https:\/\/rcapture\.rbrain\.ai\/media\//);
     }
     for (const path of ["/", "/framecapture-other", "/framecapture/download", "/updates/appcast.xml"]) {
         assert.equal((await request("https://rbrain.ai" + path)).status, 404);
@@ -106,14 +110,14 @@ test("the catalog uses RBrain branding and links to the rBug package and install
     assert.match(html, /<img src="https:\/\/rbrain\.ai\/favicon\.svg" alt="">rBrain Apps/);
     assert.match(response.headers.get("content-security-policy"), /img-src[^;]+https:\/\/rbrain\.ai/);
     assert.match(html, /github\.com\/ramybarsoum\/rCapture/);
-    assert.match(html, /<img src="https:\/\/framecapture\.rbrain\.ai\/rbug-icon\.png" alt=""><h2><a href="https:\/\/rbrain\.ai\/rbug">rBug<\/a><\/h2>/);
+    assert.match(html, /<img src="https:\/\/rcapture\.rbrain\.ai\/rbug-icon\.png" alt=""><h2><a href="https:\/\/rbrain\.ai\/rbug">rBug<\/a><\/h2>/);
     assert.match(html, /href="https:\/\/github\.com\/ramybarsoum\/rBug\/releases\/latest\/download\/rbug\.tgz">Download npm package/);
     assert.match(html, /href="https:\/\/github\.com\/ramybarsoum\/rBug#install">Install guide/);
     assert.doesNotMatch(html, /Release pending/);
     assert.doesNotMatch(html, /github\.com\/ramybarsoum\/bug-app/);
     const productPage = await (await request(product)).text();
-    assert.match(productPage, /rel="icon" href="https:\/\/framecapture\.rbrain\.ai\/rcapture-icon\.png"/);
-    assert.match(html, /<img src="https:\/\/framecapture\.rbrain\.ai\/rcapture-icon\.png" alt=""><h2>/);
+    assert.match(productPage, /rel="icon" href="https:\/\/rcapture\.rbrain\.ai\/rcapture-icon\.png"/);
+    assert.match(html, /<img src="https:\/\/rcapture\.rbrain\.ai\/rcapture-icon\.png" alt=""><h2>/);
 });
 
 test("the product host serves both rBrain family marks", async () => {

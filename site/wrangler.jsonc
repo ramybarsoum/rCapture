@@ -2,6 +2,10 @@
   "name": "framecapture-site",
   "main": "worker.mjs",
   "compatibility_date": "2026-11-27",
+  "routes": [
+    { "pattern": "rcapture.rbrain.ai", "custom_domain": true },
+    { "pattern": "framecapture.rbrain.ai", "custom_domain": true }
+  ],
   "r2_buckets": [
     { "binding": "DOWNLOADS", "bucket_name": "framecapture-downloads" }
   ]

@@ -32,7 +32,7 @@ two entries under System Settings → Keyboard → Keyboard Shortcuts → Screen
 
 ## Install on a Mac
 
-The [rCapture site](https://framecapture.rbrain.ai/) shows the current
+The [rCapture site](https://rcapture.rbrain.ai/) shows the current
 installer status. When the Mac installer is available, open the downloaded
 `rCapture.dmg` and drag `rCapture.app` to Applications. A GitHub source ZIP contains code that requires the build steps below.
 
@@ -84,7 +84,7 @@ key. Keep it out of the repository and build logs.
 
 For each release, increase `CFBundleVersion` and build a universal app.
 Sign the embedded framework, helpers and app with `scripts/sign-bundle.sh`
-using `FRAMECAPTURE_DISTRIBUTION=1` and the authorized Developer ID. Sign and
+using `RCAPTURE_DISTRIBUTION=1` and the authorized Developer ID. Sign and
 notarize the disk image, then staple and validate it before generating the feed.
 
 1. Name the verified archive `rCapture-<version>-<build>.dmg`.

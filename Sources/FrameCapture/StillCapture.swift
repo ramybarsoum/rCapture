@@ -196,7 +196,7 @@ enum CaptureFailure: LocalizedError, Equatable {
         case .noDisplay: "macOS did not make a display available for capture."
         case .noFrame: "No image arrived from the selected window or display. Keep it visible and try again."
         case .missingOutput(let code): "macOS did not create a recording (exit \(code)). Check screen recording permissions and try again."
-        case .invalidPNG: "FrameCapture could not encode the screenshot as PNG."
+        case .invalidPNG: "rCapture could not encode the screenshot as PNG."
         }
     }
 }

@@ -27,7 +27,7 @@ struct CloudClient {
         parts.queryItems = [URLQueryItem(name: "grant_type", value: "password")]
         var request = URLRequest(url: parts.url!)
         request.httpMethod = "POST"
-        request.setValue("FrameCapture/0.1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("rCapture/0.2.0", forHTTPHeaderField: "User-Agent")
         request.setValue(publishableKey, forHTTPHeaderField: "apikey")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(Login(email: email, password: password))
@@ -41,7 +41,7 @@ struct CloudClient {
         guard size <= 25 * 1024 * 1024 else { throw CloudError.limit }
         var request = URLRequest(url: worker.appending(path: "v1/shares"))
         request.httpMethod = "POST"
-        request.setValue("FrameCapture/0.1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("rCapture/0.2.0", forHTTPHeaderField: "User-Agent")
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         request.setValue(file.isVideo ? "video/quicktime" : "image/png", forHTTPHeaderField: "Content-Type")
         let (data, result) = try await URLSession.shared.upload(for: request, fromFile: file.url)
@@ -62,7 +62,7 @@ struct CloudClient {
         guard owns(link) else { throw CloudError.configuration }
         var request = URLRequest(url: link)
         request.httpMethod = "DELETE"
-        request.setValue("FrameCapture/0.1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("rCapture/0.2.0", forHTTPHeaderField: "User-Agent")
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         let (_, result) = try await URLSession.shared.data(for: request)
         try validate(result, expectedStatus: 204)
@@ -137,9 +137,9 @@ final class CloudModel {
 
 struct SharingSettings: View {
     let model: CaptureModel
-    @AppStorage("cloudDatabase") private var database = Bundle.main.object(forInfoDictionaryKey: "FrameCaptureSupabaseOrigin") as? String ?? ""
-    @AppStorage("cloudKey") private var key = Bundle.main.object(forInfoDictionaryKey: "FrameCaptureSupabasePublicKey") as? String ?? ""
-    @AppStorage("cloudWorker") private var worker = Bundle.main.object(forInfoDictionaryKey: "FrameCaptureShareOrigin") as? String ?? ""
+    @AppStorage("cloudDatabase") private var database = (Bundle.main.object(forInfoDictionaryKey: "rCaptureSupabaseOrigin") ?? Bundle.main.object(forInfoDictionaryKey: "FrameCaptureSupabaseOrigin")) as? String ?? ""
+    @AppStorage("cloudKey") private var key = (Bundle.main.object(forInfoDictionaryKey: "rCaptureSupabasePublicKey") ?? Bundle.main.object(forInfoDictionaryKey: "FrameCaptureSupabasePublicKey")) as? String ?? ""
+    @AppStorage("cloudWorker") private var worker = (Bundle.main.object(forInfoDictionaryKey: "rCaptureShareOrigin") ?? Bundle.main.object(forInfoDictionaryKey: "FrameCaptureShareOrigin")) as? String ?? ""
     @State private var email = ""
     @State private var password = ""
     @State private var error: String?

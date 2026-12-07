@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SPARKLE = "http://www.andymatuschak.org/xml-namespaces/sparkle"
-ORIGIN = "https://framecapture.rbrain.ai"
+ORIGIN = "https://rcapture.rbrain.ai"
 ET.register_namespace("sparkle", SPARKLE)
 
 

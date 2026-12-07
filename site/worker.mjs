@@ -1,4 +1,4 @@
-const productOrigin = "https://framecapture.rbrain.ai";
+const productOrigin = "https://rcapture.rbrain.ai";
 const mainProductURL = "https://rbrain.ai/rcapture";
 const rbugPageURL = "https://rbrain.ai/rbug";
 const slackInstall = "https://rbug.rbrain.ai/slack/add";
@@ -325,7 +325,7 @@ export default {
         const { hostname, pathname } = new URL(request.url);
         if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
         const head = request.method === "HEAD";
-        const productHost = hostname === "framecapture.rbrain.ai" || hostname.endsWith(".workers.dev");
+        const productHost = hostname === "rcapture.rbrain.ai" || hostname === "framecapture.rbrain.ai" || hostname.endsWith(".workers.dev");
         const isAppcast = pathname === "/updates/appcast.xml";
         const isUpdate = /^\/updates\/(?:FrameCapture|rCapture)-\d+\.\d+\.\d+-\d+\.dmg$/.test(pathname);
         if (productHost && (isAppcast || isUpdate)) {
@@ -366,7 +366,7 @@ export default {
             headers: {
                 "content-type": "text/html; charset=utf-8",
                 "cache-control": "public, max-age=60",
-                "content-security-policy": "default-src 'none'; img-src 'self' https://framecapture.rbrain.ai https://rbrain.ai; style-src 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src https://cdn.fontshare.com https://fonts.gstatic.com; frame-ancestors 'none'",
+                "content-security-policy": "default-src 'none'; img-src 'self' https://rcapture.rbrain.ai https://framecapture.rbrain.ai https://rbrain.ai; style-src 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src https://cdn.fontshare.com https://fonts.gstatic.com; frame-ancestors 'none'",
                 "x-content-type-options": "nosniff"
             }
         });

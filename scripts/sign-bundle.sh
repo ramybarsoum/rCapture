@@ -2,9 +2,9 @@
 set -euo pipefail
 
 app=$1
-identity=${FRAMECAPTURE_SIGN_IDENTITY:--}
+identity=${RCAPTURE_SIGN_IDENTITY:-${FRAMECAPTURE_SIGN_IDENTITY:--}}
 flags=(--force --sign "$identity")
-if [[ ${FRAMECAPTURE_DISTRIBUTION:-0} == 1 ]]; then
+if [[ ${RCAPTURE_DISTRIBUTION:-${FRAMECAPTURE_DISTRIBUTION:-0}} == 1 ]]; then
     if [[ "$identity" == - ]]; then
         printf '%s\n' 'Distribution requires a Developer ID signing identity.' >&2
         exit 1
