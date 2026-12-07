@@ -19,24 +19,30 @@ struct ImageZoom {
 struct OriginalImageViewer: View {
     let url: URL
     var markup: MarkupSession? = nil
+    var reloadVersion: Int = 0
     @Environment(\.displayScale) private var backingScale
     @State private var image: CGImage?
     @State private var zoom: CGFloat?
     @State private var failed = false
     @State private var openFailed = false
 
+    private var loadKey: String { "\(url.path)#\(reloadVersion)" }
+
     var body: some View {
         Group {
             if let image {
                 viewer(image)
             } else if failed {
-                ContentUnavailableView("Screenshot unavailable", systemImage: "photo",
-                                       description: Text("FrameCapture could not read the original file."))
+                ContentUnavailableView(
+                    "Screenshot unavailable",
+                    systemImage: "photo",
+                    description: Text("rCapture could not read the original file.")
+                )
             } else {
                 ProgressView()
             }
         }
-        .task(id: url) {
+        .task(id: loadKey) {
             image = await Task.detached(priority: .userInitiated) {
                 Self.loadOriginal(at: url)
             }.value
@@ -55,11 +61,11 @@ struct OriginalImageViewer: View {
     private func viewer(_ image: CGImage) -> some View {
         let geometry = ImageZoom(pixels: CGSize(width: image.width, height: image.height), backingScale: backingScale)
         return GeometryReader { layout in
-            let viewport = CGSize(width: layout.size.width, height: max(1, layout.size.height - 40))
+            let viewport = CGSize(width: layout.size.width, height: max(1, layout.size.height - 52))
             let scale = zoom ?? geometry.fittedScale(in: viewport)
             let size = geometry.size(at: scale)
 
-            VStack(spacing: 8) {
+            ZStack(alignment: .bottom) {
                 ScrollView([.horizontal, .vertical]) {
                     Image(decorative: image, scale: backingScale)
                         .resizable()
@@ -68,35 +74,60 @@ struct OriginalImageViewer: View {
                         .overlay {
                             if let markup { MarkupCanvas(session: markup, pixels: geometry.pixels) }
                         }
-                        .clipped()
-                        .frame(minWidth: viewport.width, minHeight: viewport.height)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .shadow(color: .black.opacity(0.14), radius: 12, y: 4)
+                        .frame(minWidth: layout.size.width, minHeight: layout.size.height - 46)
                         .accessibilityLabel("Captured image")
                 }
-                .frame(height: viewport.height)
 
-                ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
-                        Text("\(image.width) × \(image.height) px")
-                            .foregroundStyle(CaptureTheme.muted)
-                            .monospacedDigit()
-                        Button("Fit") { zoom = nil }
-                        Button("Actual Size") { zoom = 1 }
-                        Button("Zoom Out", systemImage: "minus.magnifyingglass") { zoom = max(0.1, scale / 1.25) }
-                            .labelStyle(.iconOnly)
-                            .disabled(scale <= 0.1)
-                        Text(scale, format: .percent.precision(.fractionLength(0)))
-                            .monospacedDigit()
-                        Button("Zoom In", systemImage: "plus.magnifyingglass") { zoom = min(8, scale * 1.25) }
-                            .labelStyle(.iconOnly)
-                            .disabled(scale >= 8)
-                        Button("Open Original", systemImage: "arrow.up.forward.app") {
-                            openFailed = !NSWorkspace.shared.open(url)
-                        }
+                // Floating Apple-glass zoom & inspection pill
+                HStack(spacing: 10) {
+                    Text("\(image.width) × \(image.height) px")
+                        .font(.system(size: 11, weight: .medium).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                    Divider().frame(height: 12)
+                    Button("Fit") { zoom = nil }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 11.5, weight: zoom == nil ? .semibold : .medium))
+                    Button("100%") { zoom = 1 }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 11.5, weight: zoom == 1 ? .semibold : .medium))
+                    Button {
+                        zoom = max(0.1, scale / 1.25)
+                    } label: {
+                        Image(systemName: "minus.magnifyingglass")
                     }
-                    .fixedSize(horizontal: true, vertical: false)
-                    .padding(.horizontal, 2)
+                    .buttonStyle(.plain)
+                    .disabled(scale <= 0.1)
+                    .help("Zoom Out")
+
+                    Text(scale, format: .percent.precision(.fractionLength(0)))
+                        .font(.system(size: 11, weight: .medium).monospacedDigit())
+                        .foregroundStyle(.secondary)
+
+                    Button {
+                        zoom = min(8, scale * 1.25)
+                    } label: {
+                        Image(systemName: "plus.magnifyingglass")
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(scale >= 8)
+                    .help("Zoom In")
+
+                    Divider().frame(height: 12)
+                    Button {
+                        openFailed = !NSWorkspace.shared.open(url)
+                    } label: {
+                        Label("Preview", systemImage: "arrow.up.forward.app")
+                            .font(.system(size: 11.5, weight: .medium))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .frame(height: 32)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .glassFrame(capsule: true)
+                .shadow(color: .black.opacity(0.14), radius: 10, y: 4)
+                .padding(.bottom, 6)
             }
         }
     }

@@ -5,9 +5,12 @@ import CoreMedia
 
 @MainActor
 enum StillCapture {
+    static var lastCapturedScreenRect: CGRect?
+
     static func capture(
         _ mode: CaptureMode, cursor: Bool, includesFrameCapture: Bool = false
     ) async throws -> CGImage? {
+        lastCapturedScreenRect = nil
         if mode == .window {
             return try await captureWindow()
         }
@@ -30,11 +33,20 @@ enum StillCapture {
         let snapshot = try await SCScreenshotManager.captureImage(
             contentFilter: filter, configuration: configuration(for: filter, cursor: cursor)
         )
-        guard mode.usesRegion else { return snapshot }
+        guard mode.usesRegion else {
+            lastCapturedScreenRect = screen.frame
+            return snapshot
+        }
         guard let region = await RegionSelector.select(on: screen, snapshot: snapshot) else { return nil }
         guard let image = crop(snapshot, to: region, displaySize: screen.frame.size) else {
             throw CaptureFailure.noFrame
         }
+        lastCapturedScreenRect = CGRect(
+            x: screen.frame.minX + region.minX,
+            y: screen.frame.maxY - region.maxY,
+            width: region.width,
+            height: region.height
+        )
         return image
     }
 
@@ -265,7 +277,35 @@ private final class RegionSelector: NSView {
         if let selection {
             NSColor.white.setStroke()
             NSBezierPath(rect: selection.insetBy(dx: 0.5, dy: 0.5)).stroke()
+            drawDimensionPill(for: selection)
         }
+    }
+
+    private func drawDimensionPill(for rect: CGRect) {
+        let scale = window?.backingScaleFactor ?? 2
+        let w = Int((rect.width * scale).rounded())
+        let h = Int((rect.height * scale).rounded())
+        guard w > 0, h > 0 else { return }
+        let label = "\(w) × \(h)" as NSString
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .semibold),
+            .foregroundColor: NSColor.white,
+        ]
+        let textSize = label.size(withAttributes: attrs)
+        let pillSize = CGSize(width: textSize.width + 14, height: textSize.height + 8)
+        let x = min(bounds.maxX - pillSize.width - 8, max(8, rect.maxX - pillSize.width))
+        let y = rect.maxY + 8 + pillSize.height <= bounds.maxY ? rect.maxY + 8 : max(8, rect.minY - pillSize.height - 8)
+        let pillRect = CGRect(origin: CGPoint(x: x, y: y), size: pillSize)
+        let pillPath = NSBezierPath(roundedRect: pillRect, xRadius: pillSize.height / 2, yRadius: pillSize.height / 2)
+        NSColor.black.withAlphaComponent(0.68).setFill()
+        pillPath.fill()
+        NSColor.white.withAlphaComponent(0.28).setStroke()
+        pillPath.lineWidth = 0.75
+        pillPath.stroke()
+        label.draw(
+            at: CGPoint(x: pillRect.minX + 7, y: pillRect.minY + 4),
+            withAttributes: attrs
+        )
     }
 
     override func mouseDown(with event: NSEvent) { start = point(of: event) }

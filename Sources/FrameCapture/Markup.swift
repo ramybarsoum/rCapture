@@ -655,7 +655,7 @@ struct InlineMarkupBar: View {
     }
 }
 
-private struct MarkupFontControl: View {
+struct MarkupFontControl: View {
     @Binding var selection: MarkupTextFont
     @State private var showingFonts = false
     @State private var query = ""
@@ -711,7 +711,7 @@ private struct MarkupFontControl: View {
     }
 }
 
-private struct MarkupColorControl: View {
+struct MarkupColorControl: View {
     @Binding var selection: Color
     @State private var showingColors = false
 

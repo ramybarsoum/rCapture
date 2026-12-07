@@ -160,7 +160,6 @@ struct SharingSettings: View {
             if let error { Text(error).foregroundStyle(.red) }
         }
         .formStyle(.grouped)
-        .frame(width: 470, height: 290)
     }
 
     private func signIn() {
@@ -223,8 +222,7 @@ struct CloudActions: View {
     }
 
     private func copy(_ link: URL) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(link.absoluteString, forType: .string)
+        try? CaptureClipboard.copyText(link.absoluteString)
         model.status = "Share link copied"
     }
 }
